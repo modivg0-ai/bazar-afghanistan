@@ -30,5 +30,12 @@
   <footer><a class="brand footer-brand" href="#"><span class="brand-mark">ب</span><span>بازار افغانستان<small>برای همه افغانستانی‌ها</small></span></a><span>© ۲۰۲۶ بازار افغانستان</span></footer>
   <dialog id="postDialog"><form id="postForm"><div class="dialog-head"><div><span class="eyebrow">آگهی تازه</span><h2>ثبت آگهی</h2></div><button type="button" class="close" id="closePost" aria-label="بستن">×</button></div><label>عنوان آگهی<input name="title" required maxlength="70" placeholder="مثلاً موبایل سامسونگ تمیز"></label><label>دسته‌بندی<select name="category" required><option value="">انتخاب دسته‌بندی</option><option>موبایل</option><option>موتر و خودرو</option><option>خانه و ملک</option><option>لباس</option><option>لوازم خانه</option><option>خدمات</option></select></label><label>قیمت و واحد پول<input name="price" required placeholder="مثلاً ۱۵۰ دلار یا توافقی"></label><label>شهر / کشور<input name="location" required placeholder="مثلاً کابل، افغانستان"></label><label>شماره تماس یا راه ارتباطی<input name="contact" required placeholder="شماره یا شناسه پیام‌رسان"></label><label>توضیحات<textarea name="description" rows="3" maxlength="500" placeholder="جزئیات آگهی..."></textarea></label><button class="primary submit" type="submit">ثبت آگهی در این دستگاه</button><p class="form-note">نسخه آزمایشی: آگهی فعلاً فقط در همین مرورگر ذخیره می‌شود و عمومی نیست.</p></form></dialog>
   <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(error => console.warn("ثبت حالت آفلاین ناموفق بود:", error));
+      });
+    }
+  </script>
 </body>
 </html>
