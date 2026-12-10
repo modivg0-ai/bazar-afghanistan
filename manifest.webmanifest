@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "بازار افغانستان",
+  "short_name": "بازار افغانستان",
+  "description": "خرید و فروش آسان برای افغانستانی‌ها در سراسر جهان",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#123d32",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
