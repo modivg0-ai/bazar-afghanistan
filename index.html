@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123d32">
+  <meta name="description" content="بازار افغانستان؛ خرید و فروش آسان برای افغانستانی‌ها در سراسر جهان">
+  <title>بازار افغانستان | خرید و فروش آسان</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">ب</span><span>بازار افغانستان<small>خرید و فروش آسان</small></span></a>
+    <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="دنبال چی می‌گردی؟"></label>
+    <button class="post-button" id="openPost">＋ ثبت آگهی</button>
+  </header>
+  <main>
+    <section class="hero">
+      <div><span class="eyebrow">بازار یک‌جای افغانستانی‌ها</span><h1>هر چیزی را پیدا کن،<br><em>یا آگهی‌اش کن.</em></h1><p>خرید و فروش کالا و خدمات، ساده و نزدیک به جامعه افغانستانی‌ها در سراسر جهان.</p><button id="heroPost" class="primary">همین حالا آگهی ثبت کن <span>←</span></button></div>
+      <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="market-card card-one">📱<b>موبایل</b><small>آگهی‌های تازه</small></div><div class="market-card card-two">🏠<b>خانه و ملک</b><small>پیدا کردن آسان</small></div><div class="market-card card-three">🚗<b>موتر و خودرو</b><small>خرید و فروش</small></div><div class="hero-stamp">بازار<br>خودت</div></div>
+    </section>
+    <section class="categories-section"><div class="section-heading"><div><span class="eyebrow">از کجا شروع کنیم؟</span><h2>دسته‌بندی‌ها</h2></div><span class="muted">انتخاب کن و بگرد</span></div><div class="categories" id="categories"></div></section>
+    <section class="listings-section"><div class="section-heading"><div><span class="eyebrow">تازه‌های بازار</span><h2>آگهی‌های جدید</h2></div><button class="text-button" id="showAll">همه آگهی‌ها ←</button></div><div class="filters"><button class="filter active" data-filter="همه">همه</button><button class="filter" data-filter="موبایل">موبایل</button><button class="filter" data-filter="موتر و خودرو">موتر و خودرو</button><button class="filter" data-filter="خانه و ملک">خانه و ملک</button><button class="filter" data-filter="لباس">لباس</button><button class="filter" data-filter="لوازم خانه">لوازم خانه</button></div><div class="listing-grid" id="listingGrid"></div><p class="empty hidden" id="emptyState">آگهی‌ای پیدا نشد. عبارت دیگری جست‌وجو کن.</p></section>
+    <section class="notice"><span>🤝</span><div><b>معامله امن، با دقت خودت</b><p>پیش از پرداخت، کالا و هویت فروشنده را بررسی کن. فعلاً پرداخت درون‌برنامه‌ای فعال نیست.</p></div></section>
+  </main>
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">ب</span><span>بازار افغانستان<small>برای همه افغانستانی‌ها</small></span></a><span>© ۲۰۲۶ بازار افغانستان</span></footer>
+  <dialog id="postDialog"><form id="postForm"><div class="dialog-head"><div><span class="eyebrow">آگهی تازه</span><h2>ثبت آگهی</h2></div><button type="button" class="close" id="closePost" aria-label="بستن">×</button></div><label>عنوان آگهی<input name="title" required maxlength="70" placeholder="مثلاً موبایل سامسونگ تمیز"></label><label>دسته‌بندی<select name="category" required><option value="">انتخاب دسته‌بندی</option><option>موبایل</option><option>موتر و خودرو</option><option>خانه و ملک</option><option>لباس</option><option>لوازم خانه</option><option>خدمات</option></select></label><label>قیمت و واحد پول<input name="price" required placeholder="مثلاً ۱۵۰ دلار یا توافقی"></label><label>شهر / کشور<input name="location" required placeholder="مثلاً کابل، افغانستان"></label><label>شماره تماس یا راه ارتباطی<input name="contact" required placeholder="شماره یا شناسه پیام‌رسان"></label><label>توضیحات<textarea name="description" rows="3" maxlength="500" placeholder="جزئیات آگهی..."></textarea></label><button class="primary submit" type="submit">ثبت آگهی در این دستگاه</button><p class="form-note">نسخه آزمایشی: آگهی فعلاً فقط در همین مرورگر ذخیره می‌شود و عمومی نیست.</p></form></dialog>
+  <script src="app.js"></script>
+</body>
+</html>
