@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#123d32"/>
+  <path d="M120 205 256 105l136 100v177a25 25 0 0 1-25 25H145a25 25 0 0 1-25-25Z" fill="#d8ef9c"/>
+  <path d="M92 215 256 91l164 124" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="256" y="337" text-anchor="middle" font-family="Arial,sans-serif" font-size="190" font-weight="bold" fill="#123d32">ب</text>
+</svg>
