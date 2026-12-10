@@ -2,40 +2,53 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#123d32">
-  <meta name="description" content="بازار افغانستان؛ خرید و فروش آسان برای افغانستانی‌ها در سراسر جهان">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17191d">
+  <meta name="description" content="بازار افغانستان؛ خرید و فروش کالا و خدمات برای افغانستانی‌ها در سراسر جهان">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>بازار افغانستان | خرید و فروش آسان</title>
+  <title>بازار افغانستان | آگهی‌ها</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">ب</span><span>بازار افغانستان<small>خرید و فروش آسان</small></span></a>
-    <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="دنبال چی می‌گردی؟"></label>
-    <button class="post-button" id="openPost">＋ ثبت آگهی</button>
+  <header class="app-header">
+    <a class="brand" href="#" aria-label="صفحه اصلی بازار افغانستان"><span class="brand-mark">ب</span><span class="brand-name">بازار <b>افغانستان</b><small>خرید و فروش در یک‌جا</small></span></a>
+    <button class="header-action" id="headerPost">＋ ثبت آگهی</button>
   </header>
-  <main>
-    <section class="hero">
-      <div><span class="eyebrow">بازار یک‌جای افغانستانی‌ها</span><h1>هر چیزی را پیدا کن،<br><em>یا آگهی‌اش کن.</em></h1><p>خرید و فروش کالا و خدمات، ساده و نزدیک به جامعه افغانستانی‌ها در سراسر جهان.</p><button id="heroPost" class="primary">همین حالا آگهی ثبت کن <span>←</span></button></div>
-      <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="market-card card-one">📱<b>موبایل</b><small>آگهی‌های تازه</small></div><div class="market-card card-two">🏠<b>خانه و ملک</b><small>پیدا کردن آسان</small></div><div class="market-card card-three">🚗<b>موتر و خودرو</b><small>خرید و فروش</small></div><div class="hero-stamp">بازار<br>خودت</div></div>
+  <main class="page">
+    <section class="search-area">
+      <label class="search-box"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="جستجو در همه آگهی‌ها..." aria-label="جستجو در آگهی‌ها"><button id="clearSearch" class="clear-search" aria-label="پاک کردن جستجو">×</button></label>
+      <button class="location-row" id="locationButton"><span class="pin">⌖</span><span>موقعیت:</span><b id="locationName">همه شهرها</b><span class="location-change">تغییر</span></button>
     </section>
-    <section class="categories-section"><div class="section-heading"><div><span class="eyebrow">از کجا شروع کنیم؟</span><h2>دسته‌بندی‌ها</h2></div><span class="muted">انتخاب کن و بگرد</span></div><div class="categories" id="categories"></div></section>
-    <section class="listings-section"><div class="section-heading"><div><span class="eyebrow">تازه‌های بازار</span><h2>آگهی‌های جدید</h2></div><button class="text-button" id="showAll">همه آگهی‌ها ←</button></div><div class="filters"><button class="filter active" data-filter="همه">همه</button><button class="filter" data-filter="موبایل">موبایل</button><button class="filter" data-filter="موتر و خودرو">موتر و خودرو</button><button class="filter" data-filter="خانه و ملک">خانه و ملک</button><button class="filter" data-filter="لباس">لباس</button><button class="filter" data-filter="لوازم خانه">لوازم خانه</button></div><div class="listing-grid" id="listingGrid"></div><p class="empty hidden" id="emptyState">آگهی‌ای پیدا نشد. عبارت دیگری جست‌وجو کن.</p></section>
-    <section class="notice"><span>🤝</span><div><b>معامله امن، با دقت خودت</b><p>پیش از پرداخت، کالا و هویت فروشنده را بررسی کن. فعلاً پرداخت درون‌برنامه‌ای فعال نیست.</p></div></section>
+    <section class="categories-section">
+      <div class="section-title"><div><span class="kicker">بازار را بگرد</span><h1>دسته‌بندی‌ها</h1></div><span class="hint">یک دسته را انتخاب کن</span></div>
+      <div class="categories" id="categories"></div>
+    </section>
+    <section class="listings-section">
+      <div class="section-title listing-title"><div><span class="kicker">تازه منتشر شده</span><h2 id="listingHeading">آگهی‌های بازار</h2></div><button id="sortButton" class="sort-button">جدیدترین <span>⌄</span></button></div>
+      <div class="filters" id="filters"><button class="filter active" data-filter="همه">همه</button><button class="filter" data-filter="موبایل">موبایل</button><button class="filter" data-filter="وسایل نقلیه">وسایل نقلیه</button><button class="filter" data-filter="املاک">املاک</button><button class="filter" data-filter="خانه و آشپزخانه">خانه و آشپزخانه</button></div>
+      <div class="listing-list" id="listingGrid"></div>
+      <p class="empty hidden" id="emptyState">آگهی‌ای پیدا نشد. جستجو یا دسته‌بندی را تغییر بده.</p>
+      <p class="demo-note">آگهی‌های نمونه برای نمایش طراحی برنامه هستند.</p>
+    </section>
   </main>
-  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">ب</span><span>بازار افغانستان<small>برای همه افغانستانی‌ها</small></span></a><span>© ۲۰۲۶ بازار افغانستان</span></footer>
-  <dialog id="postDialog"><form id="postForm"><div class="dialog-head"><div><span class="eyebrow">آگهی تازه</span><h2>ثبت آگهی</h2></div><button type="button" class="close" id="closePost" aria-label="بستن">×</button></div><label>عنوان آگهی<input name="title" required maxlength="70" placeholder="مثلاً موبایل سامسونگ تمیز"></label><label>دسته‌بندی<select name="category" required><option value="">انتخاب دسته‌بندی</option><option>موبایل</option><option>موتر و خودرو</option><option>خانه و ملک</option><option>لباس</option><option>لوازم خانه</option><option>خدمات</option></select></label><label>قیمت و واحد پول<input name="price" required placeholder="مثلاً ۱۵۰ دلار یا توافقی"></label><label>شهر / کشور<input name="location" required placeholder="مثلاً کابل، افغانستان"></label><label>شماره تماس یا راه ارتباطی<input name="contact" required placeholder="شماره یا شناسه پیام‌رسان"></label><label>توضیحات<textarea name="description" rows="3" maxlength="500" placeholder="جزئیات آگهی..."></textarea></label><button class="primary submit" type="submit">ثبت آگهی در این دستگاه</button><p class="form-note">نسخه آزمایشی: آگهی فعلاً فقط در همین مرورگر ذخیره می‌شود و عمومی نیست.</p></form></dialog>
+  <nav class="bottom-nav" aria-label="منوی اصلی">
+    <button class="nav-item active" data-tab="home"><span>⌂</span><small>آگهی‌ها</small></button>
+    <button class="nav-item" data-tab="saved"><span>♡</span><small>نشان‌شده‌ها</small></button>
+    <button class="nav-item add-nav" id="navPost"><span>＋</span><small>ثبت آگهی</small></button>
+    <button class="nav-item" data-tab="messages"><span>☏</span><small>چت و تماس</small></button>
+    <button class="nav-item" data-tab="profile"><span>♙</span><small>حساب من</small></button>
+  </nav>
+  <dialog id="postDialog"><form id="postForm"><div class="dialog-head"><div><span class="kicker">آگهی تازه</span><h2>ثبت آگهی</h2></div><button type="button" class="close" id="closePost" aria-label="بستن">×</button></div>
+    <label>عنوان آگهی<input name="title" required maxlength="70" placeholder="مثلاً موبایل سامسونگ تمیز"></label>
+    <label>دسته‌بندی<select name="category" required><option value="">انتخاب دسته‌بندی</option><option>کالای دیجیتال</option><option>وسایل نقلیه</option><option>املاک</option><option>خانه و آشپزخانه</option><option>وسایل شخصی</option><option>خدمات</option><option>سرگرمی و فراغت</option><option>اجتماعی</option><option>تجهیزات و صنعتی</option><option>استخدام و کاریابی</option></select></label>
+    <label>قیمت و واحد پول<input name="price" required placeholder="مثلاً ۱۵۰ دلار یا توافقی"></label>
+    <label>شهر / کشور<input name="location" required placeholder="مثلاً کابل، افغانستان"></label>
+    <label>شماره تماس<input name="contact" required placeholder="شماره تماس با کد کشور"></label>
+    <label>توضیحات<textarea name="description" rows="3" maxlength="500" placeholder="جزئیات آگهی..."></textarea></label>
+    <button class="submit" type="submit">ثبت آگهی</button><p class="form-note">نسخه آزمایشی: آگهی فقط روی همین دستگاه ذخیره می‌شود.</p>
+  </form></dialog>
   <script src="app.js"></script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(error => console.warn("ثبت حالت آفلاین ناموفق بود:", error));
-      });
-    }
-  </script>
+  <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
 </body>
 </html>
