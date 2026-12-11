@@ -9,7 +9,7 @@ const samples=[
  {id:"s5",title:"ساعت مچی نو با جعبه",category:"وسایل شخصی",price:"۴۰ دلار",location:"کابل، افغانستان",icon:"⌚",time:"۲ روز پیش"},
  {id:"s6",title:"خدمات طراحی، تایپ و ترجمه",category:"خدمات",price:"توافقی",location:"آنلاین",icon:"🧰",time:"۲ روز پیش"}
 ];
-let selected="همه",saved=new Set(JSON.parse(localStorage.getItem("bazarSaved")||"[]")),activeTab="home";
+let selected="همه",saved=new Set(JSON.parse(localStorage.getItem("bazarSaved")||"[]")),activeTab="home",currentUser=null,authMode="login";
 const $=s=>document.querySelector(s);
 const userAds=()=>{try{return JSON.parse(localStorage.getItem("bazarAds")||"[]")}catch{return []}};
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -26,6 +26,64 @@ $("#closePost").addEventListener("click",()=>$("#postDialog").close());
 $("#locationButton").addEventListener("click",()=>{const value=prompt("نام شهر یا کشور را بنویسید:",$("#locationName").textContent);if(value&&value.trim()){$("#locationName").textContent=value.trim();$("#searchInput").value=value.trim();renderListings();}});
 $("#sortButton").addEventListener("click",()=>alert("آگهی‌ها فعلاً بر اساس زمان نمونه نمایش داده می‌شوند."));
 $("#listingGrid").addEventListener("click",e=>{const b=e.target.closest("[data-save]");if(!b)return;const id=b.dataset.save;if(saved.has(id))saved.delete(id);else saved.add(id);localStorage.setItem("bazarSaved",JSON.stringify([...saved]));renderListings();});
-document.querySelectorAll(".nav-item[data-tab]").forEach(b=>b.addEventListener("click",()=>{const tab=b.dataset.tab;if(tab==="messages"||tab==="profile"){alert("این بخش در مرحله بعد فعال می‌شود.");return;}activeTab=tab;selected="همه";document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x===b));renderCategories();renderListings();}));
+document.querySelectorAll(".nav-item[data-tab]").forEach(b=>b.addEventListener("click",()=>{const tab=b.dataset.tab;if(tab==="profile"){openAuth();return;}if(tab==="messages"){alert("بخش گفت‌وگو در مرحله بعد فعال می‌شود.");return;}activeTab=tab;selected="همه";document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x===b));renderCategories();renderListings();}));
 $("#postForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget);const cat=f.get("category");const ad={id:"u"+Date.now(),title:f.get("title"),category:cat,price:f.get("price"),location:f.get("location"),contactInfo:f.get("contact"),description:f.get("description"),icon:(categories.find(c=>c[1]===cat)||["📦"])[0],time:"همین حالا"};const list=userAds();list.unshift(ad);localStorage.setItem("bazarAds",JSON.stringify(list));e.currentTarget.reset();$("#postDialog").close();activeTab="home";chooseCategory("همه");$("#searchInput").value="";renderListings();alert("آگهی در همین دستگاه ذخیره شد؛ برای نمایش عمومی باید ورود کاربران و پایگاه داده فعال شود.");});
 renderCategories();renderListings();
+function openAuth(){
+  if(currentUser){
+    if(confirm("آیا می‌خواهید از حساب خود خارج شوید؟")) {
+      window.BazarAppwrite.account.deleteSession({sessionId:"current"})
+        .then(()=>{currentUser=null;updateProfileLabel();alert("از حساب خارج شدید.");})
+        .catch(err=>alert("خطا در خروج: "+err.message));
+    }
+    return;
+  }
+  authMode="login"; updateAuthMode(); $("#authDialog").showModal();
+}
+function updateAuthMode(){
+  $("#authTitle").textContent=authMode==="login"?"ورود به بازار":"ساخت حساب جدید";
+  $("#nameField").classList.toggle("hidden",authMode==="login");
+  $("#authSubmit").textContent=authMode==="login"?"ورود":"ثبت‌نام";
+  $("#authSwitch").textContent=authMode==="login"?"حساب ندارید؟ ثبت‌نام کنید":"قبلاً حساب ساخته‌اید؟ ورود";
+  $("#authMessage").textContent="رمز عبور فقط برای ورود امن به Appwrite استفاده می‌شود.";
+}
+function updateProfileLabel(){
+  const label=document.querySelector('.nav-item[data-tab="profile"] small');
+  if(label) label.textContent=currentUser?"حساب من":"ورود / ثبت‌نام";
+}
+async function loadCurrentUser(){
+  try { currentUser=await window.BazarAppwrite.account.get(); }
+  catch { currentUser=null; }
+  updateProfileLabel();
+}
+$("#closeAuth").addEventListener("click",()=>$("#authDialog").close());
+$("#authSwitch").addEventListener("click",()=>{authMode=authMode==="login"?"signup":"login";updateAuthMode();});
+$("#authForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=new FormData(event.currentTarget);
+  const email=String(form.get("email")).trim();
+  const password=String(form.get("password"));
+  const message=$("#authMessage");
+  $("#authSubmit").disabled=true;
+  message.textContent="در حال اتصال...";
+  try {
+    if(authMode==="signup"){
+      await window.BazarAppwrite.account.create({
+        userId:window.BazarAppwrite.ID.unique(),
+        email,
+        password,
+        name:String(form.get("name")||"").trim()
+      });
+    }
+    await window.BazarAppwrite.account.createEmailPasswordSession({email,password});
+    await loadCurrentUser();
+    $("#authDialog").close();
+    event.currentTarget.reset();
+    alert("ورود با موفقیت انجام شد.");
+  } catch(error) {
+    message.textContent="خطا: "+(error.message||"ارتباط برقرار نشد");
+  } finally {
+    $("#authSubmit").disabled=false;
+  }
+});
+loadCurrentUser();
