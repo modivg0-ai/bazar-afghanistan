@@ -48,6 +48,9 @@
     <label>توضیحات<textarea name="description" rows="3" maxlength="500" placeholder="جزئیات آگهی..."></textarea></label>
     <button class="submit" type="submit">ثبت آگهی</button><p class="form-note">نسخه آزمایشی: آگهی فقط روی همین دستگاه ذخیره می‌شود.</p>
   </form></dialog>
+  <dialog id="authDialog"><form id="authForm"><div class="dialog-head"><div><span class="kicker">حساب کاربری</span><h2 id="authTitle">ورود به بازار</h2></div><button type="button" class="close" id="closeAuth" aria-label="بستن">×</button></div><label id="nameField" class="hidden">نام نمایشی<input name="name" maxlength="60" placeholder="نام شما"></label><label>ایمیل<input name="email" type="email" required autocomplete="email" placeholder="name@example.com"></label><label>رمز عبور<input name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="حداقل ۸ نویسه"></label><button class="submit" id="authSubmit" type="submit">ورود</button><button type="button" class="sort-button" id="authSwitch">حساب ندارید؟ ثبت‌نام کنید</button><p class="form-note" id="authMessage" role="status">ورود و ثبت‌نام با Appwrite انجام می‌شود.</p></form></dialog>
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+  <script src="appwrite.js"></script>
   <script src="app.js"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
 </body>
