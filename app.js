@@ -14,7 +14,35 @@ const $=s=>document.querySelector(s);
 const userAds=()=>{try{return JSON.parse(localStorage.getItem("bazarAds")||"[]")}catch{return []}};
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderCategories(){$("#categories").innerHTML=categories.map(([icon,name,color])=>'<button class="category '+(selected===name?'selected':'')+'" data-category="'+name+'"><span class="category-icon" style="--tile:'+color+'"><span>'+icon+'</span></span><span>'+name+'</span></button>').join("");}
-function renderListings(){const q=$("#searchInput").value.trim().toLocaleLowerCase();let all=[...userAds(),...samples];if(activeTab==="saved")all=all.filter(a=>saved.has(a.id));const visible=all.filter(a=>(selected==="همه"||a.category===selected)&&[a.title,a.category,a.location].join(" ").toLocaleLowerCase().includes(q));$("#listingGrid").innerHTML=visible.map(a=>'<article class="listing"><div class="listing-visual"><span class="visual-emoji">'+(a.icon||"📦")+'</span><span class="tag">'+escapeHtml(a.category)+'</span></div><div class="listing-body"><h3>'+escapeHtml(a.title)+'</h3><div class="price">'+escapeHtml(a.price)+'</div><div class="meta">'+escapeHtml(a.time||"تازه ثبت‌شده")+'</div><div class="listing-bottom"><span class="seller-location">⌖ '+escapeHtml(a.location)+'</span><button class="save-button '+(saved.has(a.id)?'saved':'')+'" data-save="'+a.id+'">'+(saved.has(a.id)?"♥ ذخیره شد":"♡ ذخیره")+'</button></div></div></article>').join("");$("#emptyState").classList.toggle("hidden",visible.length>0);$("#listingHeading").textContent=activeTab==="saved"?"آگهی‌های نشان‌شده":selected==="همه"?"آگهی‌های بازار":selected;}
+let remoteAds=[];
+function rowToAd(row){
+  const cat=row.category||"سایر";
+  const icon=(categories.find(item=>item[1]===cat)||["📦"])[0];
+  return {id:row.$id,title:row.title||"",category:cat,price:row.price_text||((row.price??0)+""),location:row.location||"",contactInfo:row.contact||"",description:row.description||"",icon,time:row.$createdAt?new Date(row.$createdAt).toLocaleDateString("fa-IR"):"تازه ثبت‌شده"};
+}
+async function loadListings(){
+  try{
+    const result=await window.BazarAppwrite.tablesDB.listRows({
+      databaseId:window.BazarAppwrite.databaseId,
+      tableId:window.BazarAppwrite.listingsTableId,
+      queries:[Appwrite.Query.orderDesc("$createdAt"),Appwrite.Query.limit(100)]
+    });
+    remoteAds=(result.rows||[]).map(rowToAd);
+  }catch(error){
+    console.error("بارگذاری آگهی‌ها ناموفق بود:",error);
+    remoteAds=[];
+  }
+  renderListings();
+}
+function renderListings(){
+  const q=$("#searchInput").value.trim().toLocaleLowerCase();
+  let all=[...remoteAds,...userAds(),...samples];
+  if(activeTab==="saved")all=all.filter(a=>saved.has(a.id));
+  const visible=all.filter(a=>(selected==="همه"||a.category===selected)&&[a.title,a.category,a.location].join(" ").toLocaleLowerCase().includes(q));
+  $("#listingGrid").innerHTML=visible.map(a=>'<article class="listing"><div class="listing-visual"><span class="visual-emoji">'+(a.icon||"📦")+'</span><span class="tag">'+escapeHtml(a.category)+'</span></div><div class="listing-body"><h3>'+escapeHtml(a.title)+'</h3><div class="price">'+escapeHtml(a.price)+'</div><div class="meta">'+escapeHtml(a.time||"تازه ثبت‌شده")+'</div><div class="listing-bottom"><span class="seller-location">⌖ '+escapeHtml(a.location)+'</span><button class="save-button '+(saved.has(a.id)?'saved':'')+'" data-save="'+a.id+'">'+(saved.has(a.id)?"♥ ذخیره شد":"♡ ذخیره")+'</button></div></div></article>').join("");
+  $("#emptyState").classList.toggle("hidden",visible.length>0);
+  $("#listingHeading").textContent=activeTab==="saved"?"آگهی‌های نشان‌شده":selected==="همه"?"آگهی‌های بازار":selected;
+}
 function chooseCategory(name){selected=name;activeTab="home";document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.tab==="home"));document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b.dataset.filter===name));renderCategories();renderListings();}
 function openDialog(){$("#postDialog").showModal();}
 $("#categories").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(b)chooseCategory(b.dataset.category)});
@@ -27,8 +55,50 @@ $("#locationButton").addEventListener("click",()=>{const value=prompt("نام ش
 $("#sortButton").addEventListener("click",()=>alert("آگهی‌ها فعلاً بر اساس زمان نمونه نمایش داده می‌شوند."));
 $("#listingGrid").addEventListener("click",e=>{const b=e.target.closest("[data-save]");if(!b)return;const id=b.dataset.save;if(saved.has(id))saved.delete(id);else saved.add(id);localStorage.setItem("bazarSaved",JSON.stringify([...saved]));renderListings();});
 document.querySelectorAll(".nav-item[data-tab]").forEach(b=>b.addEventListener("click",()=>{const tab=b.dataset.tab;if(tab==="profile"){openAuth();return;}if(tab==="messages"){alert("بخش گفت‌وگو در مرحله بعد فعال می‌شود.");return;}activeTab=tab;selected="همه";document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x===b));renderCategories();renderListings();}));
-$("#postForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget);const cat=f.get("category");const ad={id:"u"+Date.now(),title:f.get("title"),category:cat,price:f.get("price"),location:f.get("location"),contactInfo:f.get("contact"),description:f.get("description"),icon:(categories.find(c=>c[1]===cat)||["📦"])[0],time:"همین حالا"};const list=userAds();list.unshift(ad);localStorage.setItem("bazarAds",JSON.stringify(list));e.currentTarget.reset();$("#postDialog").close();activeTab="home";chooseCategory("همه");$("#searchInput").value="";renderListings();alert("آگهی در همین دستگاه ذخیره شد؛ برای نمایش عمومی باید ورود کاربران و پایگاه داده فعال شود.");});
-renderCategories();renderListings();
+$("#postForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!currentUser){alert("برای ثبت آگهی، اول وارد حساب خود شوید.");$("#postDialog").close();openAuth();return;}
+  const f=new FormData(e.currentTarget),cat=String(f.get("category")||"");
+  const priceText=String(f.get("price")||"").trim();
+  const normalized=priceText.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const numeric=(normalized.match(/[0-9]+(?:[.,][0-9]+)?/g)||[]).join("");
+  const numericPrice=numeric?Number(numeric.replace(",", ".")):0;
+  const submit=e.currentTarget.querySelector('button[type="submit"]');
+  submit.disabled=true;submit.textContent="در حال ثبت...";
+  try{
+    await window.BazarAppwrite.tablesDB.createRow({
+      databaseId:window.BazarAppwrite.databaseId,
+      tableId:window.BazarAppwrite.listingsTableId,
+      rowId:window.BazarAppwrite.ID.unique(),
+      data:{
+        title:String(f.get("title")).trim(),
+        category:cat,
+        price:numericPrice,
+        price_text:priceText,
+        location:String(f.get("location")).trim(),
+        contact:String(f.get("contact")).trim(),
+        description:String(f.get("description")||"").trim(),
+        status:"active",
+        user_id:currentUser.$id
+      },
+      permissions:[
+        Appwrite.Permission.read(Appwrite.Role.any()),
+        Appwrite.Permission.update(Appwrite.Role.user(currentUser.$id)),
+        Appwrite.Permission.delete(Appwrite.Role.user(currentUser.$id))
+      ]
+    });
+    e.currentTarget.reset();$("#postDialog").close();
+    activeTab="home";chooseCategory("همه");$("#searchInput").value="";
+    await loadListings();
+    alert("آگهی با موفقیت در بازار افغانستان ثبت شد.");
+  }catch(error){
+    console.error(error);
+    alert("ثبت آگهی انجام نشد: "+(error.message||"خطای ارتباط با پایگاه داده"));
+  }finally{
+    submit.disabled=false;submit.textContent="ثبت آگهی";
+  }
+});
+renderCategories();loadListings();
 function openAuth(){
   if(currentUser){
     if(confirm("آیا می‌خواهید از حساب خود خارج شوید؟")) {
